@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.YearMonth;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -53,7 +54,7 @@ public class ExpenseServiceImpl implements ExpenseService {
                 .amount(dto.getAmount())
                 .currency(dto.getCurrency())
                 .description(dto.getDescription())
-                .incurredAt(dto.getIncurredAt())
+                .incurredAt(dto.getIncurredAt().atZone(ZoneId.systemDefault()).toInstant())
                 .createdAt(java.time.Instant.now())
                 .user(user)
                 .category(category)
@@ -80,7 +81,7 @@ public class ExpenseServiceImpl implements ExpenseService {
         return expenseRepository.findById(id).map(e -> {
             if (dto.getAmount() != null) e.setAmount(dto.getAmount());
             if (dto.getDescription() != null) e.setDescription(dto.getDescription());
-            if (dto.getIncurredAt() != null) e.setIncurredAt(dto.getIncurredAt());
+            if (dto.getIncurredAt() != null) e.setIncurredAt(dto.getIncurredAt().atZone(ZoneId.systemDefault()).toInstant());
             if (dto.getCategoryId() != null) e.setCategory(categoryRepository.findById(dto.getCategoryId()).orElse(e.getCategory()));
             if (dto.getBudgetId() != null) e.setBudget(budgetRepository.findById(dto.getBudgetId()).orElse(e.getBudget()));
             e.setUpdatedAt(java.time.Instant.now());
@@ -115,7 +116,7 @@ public class ExpenseServiceImpl implements ExpenseService {
                 .amount(e.getAmount())
                 .currency(e.getCurrency())
                 .description(e.getDescription())
-                .incurredAt(e.getIncurredAt())
+                .incurredAt(e.getIncurredAt() != null ? java.time.LocalDateTime.ofInstant(e.getIncurredAt(), ZoneId.systemDefault()) : null)
                 .userId(e.getUser() != null ? e.getUser().getId() : null)
                 .categoryId(e.getCategory() != null ? e.getCategory().getId() : null)
                 .budgetId(e.getBudget() != null ? e.getBudget().getId() : null)
